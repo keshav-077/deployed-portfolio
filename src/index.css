@@ -1,4 +1,40 @@
-@tailwind base;
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+
+/* Tailwind's reset sits below Astryx, or it would strip the padding and
+   backgrounds from Astryx components. Utilities stay unlayered, so they win. */
+@layer tw-preflight {
+  @tailwind base;
+
+  /* The site is light only; Astryx's reset would follow the OS setting. */
+  html {
+    color-scheme: light;
+  }
+
+  /* Astryx's reset gives plain text elements theme sizes and colours. Keep the
+     site's own inherited text styles; Astryx components are not affected. */
+  h1, h2, h3, h4, h5, h6, p {
+    color: inherit;
+    font-family: inherit;
+    line-height: inherit;
+  }
+
+  p {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  /* Buttons inside italic headings stay upright, as browsers do by default. */
+  button, input, optgroup, select, textarea {
+    font-style: normal;
+  }
+
+  body {
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+  }
+}
+
 @tailwind components;
 @tailwind utilities;
 
@@ -50,6 +86,12 @@
     font-size: 17px;
     line-height: 1.65;
   }
+}
+
+/* Astryx's <Theme> wrapper sets its own base text; keep the site's. */
+div[data-astryx-theme] {
+  font-size: 17px;
+  line-height: 1.65;
 }
 
 .font-display {
