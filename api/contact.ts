@@ -27,8 +27,8 @@
  */
 
 import { Resend } from 'resend';
-import { validateContact } from '../src/lib/validation';
-import { isRateLimited, recordSubmission } from '../src/lib/rateLimit';
+import { validateContact } from '../src/lib/validation.js';
+import { isRateLimited, recordSubmission } from '../src/lib/rateLimit.js';
 import type { ContactFormValues } from '../src/data/types';
 
 /** Owner destination address for contact submissions (R6.2). */
