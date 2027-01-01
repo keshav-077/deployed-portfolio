@@ -1,3 +1,11 @@
+/* Hallmark · shape: Reverse process · genre: atmospheric · theme: custom · redesign: full · job: hire · idea: "The page runs a diffusion model backwards: things arrive as noise and resolve into work" · vibe: "wine-dark, sculptural, exact, warm, lit by hand"
+ * paper: oklch(19.5% 0.045 14) · accent: oklch(80% 0.125 60) · display: Melodrama · body: Switzer · hero: a hand signing K, resolved from noise, beside the name set full height · nav: floating pill with a travelling highlight · footer: the flooded contact field, closing on the full name · imagery: 42 path-traced still lifes made for this site · signature: the sculpture and its noise control
+ * axes: dark/display-condensed/warm · posture: Full palette (field: wine, signal: apricot, paper: shell, ink) · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R3 V5 · weakest: R, 3D, artwork and figures compete; kept one motion idea and removed the custom cursor */
+/* Hallmark · waive 80 · the figures are plain isometric geometry on the hairline-create engine, each naming the part under the pointer · the owner asked for Hairline figures by name: a relay of agents, a light table for the paper, an empty sieve */
+/* Hallmark · waive 26b · every control is an Astryx component, and astryx.css carries its :disabled and aria-disabled styles · the About links hold no form control of their own */
+/* Hallmark · waive 39b · the 26px box is the bare input inside its own 48px field · Search projects is an Astryx TextInput, and its field is what a visitor sees and presses */
+/* Hallmark · dropped #contact-name, #contact-email, #contact-message · the form now uses Astryx fields, which make their own ids and link label, field and error themselves */
 @import "@astryxdesign/core/reset.css";
 @import "@astryxdesign/core/astryx.css";
 
@@ -6,134 +14,175 @@
 @layer tw-preflight {
   @tailwind base;
 
-  /* The site is light only; Astryx's reset would follow the OS setting. */
-  html {
-    color-scheme: light;
+  * {
+    border-color: var(--color-border);
   }
 
-  /* Astryx's reset gives plain text elements theme sizes and colours. Keep the
-     site's own inherited text styles; Astryx components are not affected. */
-  h1, h2, h3, h4, h5, h6, p {
-    color: inherit;
-    font-family: inherit;
-    line-height: inherit;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-family-heading);
+    font-weight: 600;
+    font-synthesis: none;
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
   }
 
-  p {
-    font-size: inherit;
-    font-weight: inherit;
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
   }
+}
 
-  /* Buttons inside italic headings stay upright, as browsers do by default. */
-  button, input, optgroup, select, textarea {
-    font-style: normal;
-  }
+/* The canvas behind the theme, for overscroll. Mirrors Latent's ground and ink. */
+:root {
+  --page-ground: oklch(19.5% 0.045 14);
+  --page-ink: oklch(66% 0.035 20);
 
-  body {
-    -webkit-font-smoothing: auto;
-    -moz-osx-font-smoothing: auto;
-  }
+  /* Mask stops: only their alpha is used. */
+  --mask-full: rgb(0 0 0);
+  --mask-most: rgb(0 0 0 / 0.9);
+  --mask-trace: rgb(0 0 0 / 0.12);
 }
 
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 30 20% 95%;
-    --foreground: 205 32% 16%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 205 32% 16%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 205 32% 16%;
-
-    --primary: 205 32% 16%;
-    --primary-foreground: 30 20% 95%;
-
-    --secondary: 30 20% 95%;
-    --secondary-foreground: 205 32% 16%;
-
-    --muted: 205 18% 46%;
-    --muted-foreground: 30 20% 95%;
-
-    --accent: 10 65% 47%;
-    --accent-foreground: 30 20% 95%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 205 32% 16% / 0.1;
-    --input: 205 32% 16% / 0.1;
-    --ring: 205 32% 16%;
-
-    --radius: 0.5rem;
-  }
-}
-
-@layer base {
-  * {
-    @apply border-border;
+  html,
+  body {
+    overflow-x: clip;
   }
 
   html {
-    @apply scroll-smooth;
+    position: relative;
+    background: var(--page-ground);
+    scroll-padding-top: 6rem;
+    scrollbar-color: var(--page-ink) var(--page-ground);
   }
 
   body {
-    @apply bg-background text-foreground font-sans;
-    font-size: 17px;
-    line-height: 1.65;
+    margin: 0;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  [data-astryx-theme] {
+    background: var(--color-background-body);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-body);
+    caret-color: var(--color-accent);
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
   }
 }
 
-/* Astryx's <Theme> wrapper sets its own base text; keep the site's. */
-div[data-astryx-theme] {
-  font-size: 17px;
-  line-height: 1.65;
+.scrollbar-none {
+  scrollbar-width: none;
 }
 
-.font-display {
-  font-family: 'Fraunces', serif;
+/* A picture and the noise it resolves from. The canvas only exists while the picture is arriving. */
+.resolve > img,
+.resolve > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.font-mono {
-  font-family: 'DM Mono', monospace;
+/* The still that stands in for the live scene keeps to the same side as the scene does. */
+.hero-stage > img {
+  height: 62%;
+  object-position: top;
 }
 
-/* ── CUSTOM ANIMATIONS FROM COASTAL BOLD ── */
-.ease-custom {
-  transition-timing-function: cubic-bezier(0.25, 0, 0.15, 1);
+@media (min-width: 60rem) {
+  .hero-stage > img {
+    width: 60%;
+    height: 100%;
+    margin-inline-start: auto;
+    object-position: center;
+  }
 }
 
-.reveal-text {
-  clip-path: inset(0 100% 0 0);
-  transition: clip-path 0.9s cubic-bezier(0.25, 0, 0.15, 1);
+/* On a phone the sculpture stands above the name, so its loose grains fade before they reach the words. */
+@media (max-width: 60rem) {
+  .hero-stage {
+    mask-image: linear-gradient(var(--mask-full) 47%, var(--mask-trace) 60%);
+  }
 }
 
-.reveal-text.is-in {
-  clip-path: inset(0 0% 0 0);
+/* The scroll strip: speckle on the right, solid on the left, read as noise leaving. */
+.strip {
+  transform-origin: left;
+  background: var(--color-accent);
 }
 
-.stagger-in {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s cubic-bezier(0.25, 0, 0.15, 1), transform 0.7s cubic-bezier(0.25, 0, 0.15, 1);
+.speckle {
+  background-image: radial-gradient(var(--color-accent) 0.7px, transparent 0.9px);
+  background-size: 4px 3px;
+  mask-image: linear-gradient(90deg, var(--mask-most), var(--mask-trace));
 }
 
-.stagger-in.is-in {
-  opacity: 1;
-  transform: translateY(0);
+/* Headings settle once as they come into view. Without support or with reduced motion they are simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .settle {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity var(--duration-slow) var(--ease-entrance),
+      transform var(--duration-slow) var(--ease-entrance);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .js .settle.is-in {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.blur-in {
-  opacity: 0;
-  filter: blur(12px);
-  transition: opacity 0.7s cubic-bezier(0.25, 0, 0.15, 1), filter 0.7s cubic-bezier(0.25, 0, 0.15, 1);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-.blur-in.is-in {
-  opacity: 1;
-  filter: blur(0);
+/* Without scripting the page is already complete: no covers, and a still in place of the live scene. */
+html:not(.js) .js-only,
+.js .folded,
+.js .nojs-only {
+  display: none;
+}
+
+/* Hairline figures take the theme's inks; the engine owns everything else about them. */
+.hairline {
+  --hairline-plate: var(--color-background-body);
+  --hairline-hi: var(--color-accent);
+  --hairline-edge: var(--color-text-secondary);
+  --hairline-mid: var(--color-text-disabled);
+  --hairline-lo: var(--color-border);
+  --hairline-stroke: 1.15;
+}
+
+html:not(.js) .statement * {
+  opacity: 1 !important;
+  filter: none !important;
 }

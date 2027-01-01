@@ -53,9 +53,9 @@ const INITIAL_VALUES: ContactFormValues = {
 
 /** Per-field validation messages surfaced to the visitor (R6.6). */
 const FIELD_MESSAGES: Record<"name" | "email" | "message", string> = {
-  name: "Please enter your name (1–100 characters).",
-  email: "Please enter a valid email address.",
-  message: "Please enter a message (1–2000 characters).",
+  name: "Enter your name, up to 100 characters.",
+  email: "Enter an email address I can reply to, like name@example.com.",
+  message: "Write a message, up to 2,000 characters.",
 };
 
 export function useContactForm(): UseContactForm {

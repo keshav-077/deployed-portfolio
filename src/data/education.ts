@@ -9,11 +9,11 @@ import type { Education } from './types';
 export const education: Education[] = [
   {
     institution: 'Indian Institute of Management Visakhapatnam (IIM Visakhapatnam)',
-    program: 'Master of Business Administration — PGPMCI',
+    program: 'Master of Business Administration, PGPMCI',
     startYear: 2026,
     endYear: 2028,
     focus:
-      'Bridging technical depth with business strategy — product management, analytics, and the economics of deploying AI at scale.',
+      'Product management, analytics and the economics of deploying AI at scale.',
     coursework: [
       'Business Strategy',
       'Marketing Management',
@@ -23,8 +23,8 @@ export const education: Education[] = [
       'Organizational Behavior',
     ],
     highlights: [
-      'Translating AI/ML capabilities into product and go-to-market strategy',
-      'Data-driven decision making and business analytics',
+      'Turning AI and ML capabilities into product and go-to-market strategy',
+      'Making decisions with data and business analytics',
       'Leadership, teamwork, and stakeholder communication',
     ],
     technologies: ['Power BI', 'Excel', 'SQL', 'Business Analytics'],
@@ -34,11 +34,11 @@ export const education: Education[] = [
   {
     institution: 'Indian Institute of Information Technology, Nagpur (IIIT Nagpur)',
     program:
-      'Bachelor of Technology, Computer Science & Engineering — Artificial Intelligence & Machine Learning',
+      'Bachelor of Technology, Computer Science and Engineering, in Artificial Intelligence and Machine Learning',
     startYear: 2022,
     endYear: 2026,
     focus:
-      'Core computer science with a specialization in Artificial Intelligence and Machine Learning — the mathematical and systems foundation behind deep learning, computer vision, and large language models.',
+      'Core computer science, specializing in the math and systems behind deep learning, computer vision and large language models.',
     coursework: [
       'Data Structures & Algorithms',
       'Machine Learning',
@@ -50,9 +50,9 @@ export const education: Education[] = [
       'Computer Networks',
     ],
     highlights: [
-      'Built end-to-end deep learning systems spanning GANs, diffusion models, and transformers',
-      'Applied computer vision and NLP to real-world detection, generation, and language problems',
-      'Published IEEE research on multimodal deep learning for skin disease classification',
+      'Built deep learning systems with GANs, diffusion models and transformers',
+      'Applied computer vision and NLP to detection, generation and language problems',
+      'Published IEEE research on classifying skin disease with multimodal deep learning',
     ],
     technologies: [
       'Python',
@@ -64,9 +64,9 @@ export const education: Education[] = [
       'Scikit-learn',
     ],
     achievements: [
-      'Top 5 — Hackbyte 3.0',
-      'Top 10 — Workato AI Automation Hackathon',
-      'IEEE Xplore 2026 publication',
+      'Top 5, Hackbyte 3.0',
+      'Top 10, Workato AI Automation Hackathon',
+      'Paper at IEEE REACS 2025',
     ],
     logo: '/logos/iiit-nagpur.svg',
     logoVariant: 'square',

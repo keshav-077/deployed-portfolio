@@ -1,35 +1,22 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const QUERY = "(prefers-reduced-motion: reduce)";
 
+const supported = () => typeof window !== "undefined" && typeof window.matchMedia === "function";
+
+function subscribe(onChange: () => void) {
+  if (!supported()) return () => {};
+  const query = window.matchMedia(QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
 /**
- * useReducedMotion — single source of truth for motion gating (R5.11, R8.6, R4.10).
+ * useReducedMotion: single source of truth for motion gating (R5.11, R8.6, R4.10).
  *
- * Wraps `matchMedia('(prefers-reduced-motion: reduce)')`, returns a boolean, and
- * subscribes to preference changes. SSR-safe: guards `window`/`matchMedia` so it
- * defaults to `false` (motion enabled) when no browser environment is present.
+ * Follows the system setting as it changes. On the server, and for the first client render of
+ * pre-rendered HTML, it answers false so both sides produce the same markup.
  */
 export function useReducedMotion(): boolean {
-  const [prefersReduced, setPrefersReduced] = useState<boolean>(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return false;
-    }
-    return window.matchMedia(QUERY).matches;
-  });
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
-    const mql = window.matchMedia(QUERY);
-    const onChange = (event: MediaQueryListEvent) => {
-      setPrefersReduced(event.matches);
-    };
-    // Sync immediately in case the preference changed before subscription.
-    setPrefersReduced(mql.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, []);
-
-  return prefersReduced;
+  return useSyncExternalStore(subscribe, () => supported() && window.matchMedia(QUERY).matches, () => false);
 }

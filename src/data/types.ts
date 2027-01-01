@@ -17,6 +17,14 @@ export interface ProjectDetail {
   relatedTech: string[];
 }
 
+/** Path-traced artwork made for one project by scripts/art. */
+export interface ProjectArt {
+  src: string; // 1280 x 800
+  small: string; // 640 x 400
+  loop?: string; // animated WebP, lead projects only
+  alt: string;
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -32,10 +40,10 @@ export interface Project {
   detail?: ProjectDetail; // rich case-study content for the detail modal
   /** Filter tags for the projects grid (multi-label). */
   tags?: string[];
-  previewSrc?: string;
-  previewPoster?: string;
-  previewVideo?: string;
-  previewSource?: 'repo' | 'generated' | 'local_video';
+  art?: ProjectArt; // filled in by enrichProjects
+  /** Measured results stated in the résumé. */
+  results?: { value: string; label: string }[];
+  /** Whether the live URL answered when it was last checked; the demo link shows only then. */
   liveVerified?: boolean;
 }
 
@@ -80,7 +88,9 @@ export interface Publication {
   venue: string;
   year: number;
   url?: string;
-} // IEEE 2026 (R2.7)
+  summary?: string;
+  result?: { value: string; label: string };
+} // IEEE REACS 2025 (R2.7)
 
 export interface Achievement {
   title: string;
@@ -92,13 +102,13 @@ export interface Profile {
   name: string;
   title: string; // "AI Engineer / Software Engineer"
   headline: string;
+  statement: string; // the one line the About section is set in
   summary: string; // professional summary (R2.1)
   availability: 'Available' | 'Open to opportunities' | 'Unavailable'; // (R4.7)
   email: string; // keshavardhan777@gmail.com
   githubUrl: string; // github.com/keshav-077
   linkedinUrl: string; // keshavardhan-m-9b8a22314
   resumePath: string; // /Keshavardhan_Makireddi.pdf
-  profileImage?: string; // optional portrait (R4.9)
   academicIntro?: string; // short intro shown above the education timeline
 }
 

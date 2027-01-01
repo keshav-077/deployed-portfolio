@@ -1,38 +1,26 @@
-import { projects } from '@/data/projects';
+import { ART_ALT, ART_LOOPS } from '@/data/projectArt';
 import { displayOrderFor, TIER1_FEATURED_IDS } from '@/data/projectDisplayOrder';
 import { projectMeta, tagsForProject } from '@/data/projectMeta';
+import { projects } from '@/data/projects';
 import type { Project } from '@/data/types';
 
-/** Only these cards use animated GIF; others use static preview.jpg (no composed MP4). */
-export const REPO_GIF_PREVIEW_IDS = new Set([
-  'ledgeriq',
-  'paperloom',
-  'healthcare-assistant',
-]);
-
+/** Adds tags, order, live status and artwork to a base project. */
 export function enrichProject(project: Project): Project {
-  const meta = projectMeta[project.id];
-  const useGif = REPO_GIF_PREVIEW_IDS.has(project.id);
-  const previewPoster = project.previewPoster ?? `/projects/${project.id}/poster.jpg`;
-  const previewSrc = useGif
-    ? (project.previewSrc ?? `/projects/${project.id}/preview.gif`)
-    : `/projects/${project.id}/preview.jpg`;
-  const previewVideo = undefined;
-  const featured = TIER1_FEATURED_IDS.has(project.id);
-  const featureOrder = featured ? displayOrderFor(project.id) : undefined;
+  const { id } = project;
+  const featured = TIER1_FEATURED_IDS.has(id);
   return {
     ...project,
-    tags: project.tags ?? tagsForProject(project.id, project.category),
-    previewSrc,
-    previewPoster,
-    previewVideo,
-    displayOrder: project.displayOrder ?? displayOrderFor(project.id),
+    tags: project.tags ?? tagsForProject(id, project.category),
+    displayOrder: project.displayOrder ?? displayOrderFor(id),
     featured,
-    featureOrder,
-    previewSource: useGif
-      ? 'repo'
-      : (project.previewSource ?? meta?.previewSource ?? 'generated'),
-    liveVerified: project.liveVerified ?? meta?.liveVerified,
+    featureOrder: featured ? displayOrderFor(id) : undefined,
+    liveVerified: project.liveVerified ?? projectMeta[id]?.liveVerified,
+    art: {
+      src: `/art/projects/${id}.webp`,
+      small: `/art/projects/${id}-640.webp`,
+      loop: ART_LOOPS.has(id) ? `/art/projects/${id}-loop.webp` : undefined,
+      alt: ART_ALT[id] ?? '',
+    },
   };
 }
 

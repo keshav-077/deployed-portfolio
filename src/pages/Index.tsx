@@ -1,125 +1,63 @@
-import { Suspense, lazy, useEffect, type ReactNode } from "react";
-import Lenis from "lenis";
-
-// Above-the-fold sections load eagerly so first paint has no Suspense gap.
-import CoastalNavbar from "@/components/coastal/CoastalNavbar";
-import CoastalHero from "@/components/coastal/CoastalHero";
-import AnimatedBackground from "@/components/ui/AnimatedBackground";
-import ScrollProgressBar from "@/components/ui/ScrollProgressBar";
-import CustomCursor from "@/components/ui/CustomCursor";
+import { lazy, Suspense, useEffect } from "react";
+import { Nav } from "@/components/site/Nav";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { About } from "@/sections/About";
+import { Hero } from "@/sections/Hero";
 
-// Below-the-fold sections are code-split with React.lazy so their code is
-// fetched as separate on-demand chunks rather than bloating the initial bundle
-// (R9.3). Each import() boundary becomes its own chunk.
-const CoastalManifesto = lazy(() => import("@/components/coastal/CoastalManifesto"));
-const CoastalCases = lazy(() => import("@/components/coastal/CoastalCases"));
-const CoastalExperience = lazy(() => import("@/components/coastal/CoastalExperience"));
-const CoastalSkills = lazy(() => import("@/components/coastal/CoastalSkills"));
-const CoastalEducation = lazy(() => import("@/components/coastal/CoastalEducation"));
-const CoastalCertifications = lazy(() => import("@/components/coastal/CoastalCertifications"));
-const CoastalPublications = lazy(() => import("@/components/coastal/CoastalPublications"));
-const CoastalAchievements = lazy(() => import("@/components/coastal/CoastalAchievements"));
-const CoastalContact = lazy(() => import("@/components/coastal/CoastalContact"));
-const CoastalFooter = lazy(() => import("@/components/coastal/CoastalFooter"));
+/** Resolves when the browser is idle, or at the first scroll, touch, click or key, whichever is sooner. */
+const firstQuietMoment = () =>
+  new Promise<void>((resolve) => {
+    if (typeof window === "undefined") return resolve();
+    const signs = ["scroll", "pointerdown", "keydown", "touchstart"] as const;
+    const go = () => { signs.forEach((s) => window.removeEventListener(s, go)); resolve(); };
+    signs.forEach((s) => window.addEventListener(s, go, { passive: true, once: true }));
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(go, { timeout: 2500 });
+    else window.setTimeout(go, 600);
+  });
 
-/**
- * Wraps a lazily-loaded section in a Suspense boundary whose fallback reserves
- * vertical space. Reserving height keeps cumulative layout shift low while a
- * section chunk is in flight (R9.5, R9.8): the placeholder occupies roughly the
- * same footprint as the loaded section, so content below does not jump.
- */
-const LazySection = ({
-  children,
-  minHeight = "60vh",
-}: {
-  children: ReactNode;
-  minHeight?: string;
-}) => (
-  <Suspense fallback={<div aria-hidden="true" style={{ minHeight }} />}>
-    {children}
-  </Suspense>
-);
+// Everything below the first two screens arrives in its own chunk. Its HTML is already on the page.
+const Rest = lazy(() => firstQuietMoment().then(() => import("@/sections/Rest")));
 
 const Index = () => {
-  const prefersReducedMotion = useReducedMotion();
+  const reduced = useReducedMotion();
 
-  // Initialize Lenis once at the layout level for smooth in-page anchor
-  // navigation (R5.10). When reduced motion is enabled, we do NOT start Lenis
-  // smooth scrolling — native/instant scrolling is preserved (R5.11). SSR-safe:
-  // the effect only runs in the browser.
+  // Smooth wheel scrolling and in-page links; native scrolling with reduced motion.
   useEffect(() => {
-    // Guard for SSR / non-browser environments.
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    // Under reduced motion, skip Lenis entirely so anchor navigation and
-    // scrolling behave instantly using the browser's native behavior (R5.11).
-    if (prefersReducedMotion) {
-      return;
-    }
-
-    const lenis = new Lenis({
-      // Let Lenis intercept in-page anchor links for smooth scrolling (R5.10).
-      anchors: true,
+    if (reduced) return;
+    let stop = () => {};
+    let off = false;
+    void import("lenis").then(({ default: Lenis }) => {
+      if (off) return;
+      const lenis = new Lenis({ anchors: true, lerp: 0.12 }); // it reads scroll-padding-top for the nav's height;
+      let frame = requestAnimationFrame(function raf(time) {
+        lenis.raf(time);
+        frame = requestAnimationFrame(raf);
+      });
+      stop = () => {
+        cancelAnimationFrame(frame);
+        lenis.destroy();
+      };
     });
-
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = window.requestAnimationFrame(raf);
-    };
-    rafId = window.requestAnimationFrame(raf);
-
     return () => {
-      window.cancelAnimationFrame(rafId);
-      lenis.destroy();
+      off = true;
+      stop();
     };
-  }, [prefersReducedMotion]);
+  }, [reduced]);
 
   return (
-    <div className="min-h-screen bg-[#F6F2EE] selection:bg-accent-1 selection:text-white">
-      {/* Decorative animated background sits behind all content (fixed, -z-10). */}
-      <AnimatedBackground />
-      {/* Fixed overlays: scroll progress indicator and pointer-only custom cursor. */}
-      <ScrollProgressBar />
-      <CustomCursor />
-      <CoastalNavbar />
+    <>
+      <a href="#work" className="fixed left-4 top-4 z-modal -translate-y-24 rounded-full bg-signal px-5 py-3 text-on-signal focus:translate-y-0">
+        Skip to work
+      </a>
+      <Nav />
       <main>
-        <CoastalHero />
-        <LazySection>
-          <CoastalManifesto />
-        </LazySection>
-        <LazySection>
-          <CoastalExperience />
-        </LazySection>
-        <LazySection>
-          <CoastalEducation />
-        </LazySection>
-        <LazySection minHeight="100vh">
-          <CoastalCases />
-        </LazySection>
-        <LazySection minHeight="40vh">
-          <CoastalPublications />
-        </LazySection>
-        <LazySection>
-          <CoastalSkills />
-        </LazySection>
-        <LazySection minHeight="40vh">
-          <CoastalAchievements />
-        </LazySection>
-        <LazySection>
-          <CoastalCertifications />
-        </LazySection>
-        <LazySection>
-          <CoastalContact />
-        </LazySection>
+        <Hero />
+        <About />
+        <Suspense fallback={<section aria-busy="true" className="min-h-screen" />}>
+          <Rest />
+        </Suspense>
       </main>
-      <LazySection minHeight="30vh">
-        <CoastalFooter />
-      </LazySection>
-    </div>
+    </>
   );
 };
 

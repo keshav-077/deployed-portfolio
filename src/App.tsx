@@ -1,27 +1,24 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Theme } from "@astryxdesign/core/theme";
+import { LazyMotion } from "framer-motion";
+import { Route, Routes } from "react-router-dom";
+import { defaultThemeSlug, themes } from "./astryx-themes";
+import { SiteProvider } from "./components/site/site-context";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
-const queryClient = new QueryClient();
+const motionFeatures = () => import("./motion-features").then((m) => m.default);
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
+  <LazyMotion features={motionFeatures}>
+    <Theme theme={themes[defaultThemeSlug]} mode="dark">
+      <SiteProvider>
         <Routes>
           <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+      </SiteProvider>
+    </Theme>
+  </LazyMotion>
 );
 
 export default App;

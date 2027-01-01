@@ -29,7 +29,7 @@ export const projectMeta: Record<string, ProjectMetaEntry> = {
       'Human approval',
     ],
     uiTitle: 'Reconciliation',
-    liveVerified: true,
+    liveVerified: false, // 1 Jan 2027: connection timed out
     previewSource: 'generated',
   },
   'invoiceflow-ai': {
@@ -53,7 +53,7 @@ export const projectMeta: Record<string, ProjectMetaEntry> = {
       'Structured output',
     ],
     uiTitle: 'Research Studio',
-    liveVerified: false,
+    liveVerified: false, // 1 Jan 2027: the server returned 500
     previewSource: 'generated',
   },
   neuralfolio: {

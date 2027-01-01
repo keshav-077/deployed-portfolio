@@ -26,3 +26,5 @@ portfolio-videos/**/renders/
 *.njsproj
 *.sln
 *.sw?
+
+__pycache__/

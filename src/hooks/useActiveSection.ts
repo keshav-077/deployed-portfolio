@@ -6,9 +6,9 @@ import { computeActiveSection, type SectionOffset } from "@/lib/animationMath";
  * useActiveSection — id of the section currently in view for navbar
  * indication (R5.4).
  *
- * Resolves each id's live DOM offset (`getElementById(id).offsetTop`), builds a
- * `SectionOffset[]`, and delegates to the pure `computeActiveSection` using the
- * current scroll position. Recomputes on `scroll`/`resize` with passive
+ * Resolves each id's live position in the document, builds a
+ * `SectionOffset[]`, and delegates to the pure `computeActiveSection` using a
+ * reading line 40% down the viewport. Recomputes on `scroll`/`resize` with passive
  * listeners and cleans up on unmount. SSR-safe: returns the first id (or an
  * empty string) when there is no browser environment.
  */
@@ -28,14 +28,15 @@ export function useActiveSection(sectionIds: string[]): string {
         (acc, id) => {
           const el = document.getElementById(id);
           if (el) {
-            acc.push({ id, offset: el.offsetTop });
+            acc.push({ id, offset: el.getBoundingClientRect().top + window.scrollY });
           }
           return acc;
         },
         []
       );
-      const scrollPosition = window.scrollY ?? document.documentElement.scrollTop;
-      setActiveId(computeActiveSection(offsets, scrollPosition));
+      // The section under a line 40% down the screen is the one being read.
+      const line = window.scrollY + window.innerHeight * 0.4;
+      setActiveId(computeActiveSection(offsets, line));
     };
 
     update();
